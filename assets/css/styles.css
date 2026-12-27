@@ -297,29 +297,35 @@ button:focus-visible,
 @media (max-width: 720px) {
   .menu-btn { display: grid; }
   .nav-links {
-    position: fixed;
-    top: 4.25rem;
+    position: absolute;
+    top: 100%;
     left: 0;
     right: 0;
+    z-index: 119;
     flex-direction: column;
     align-items: stretch;
     padding: 0.9rem 1.25rem 1.25rem;
     background: var(--surface);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
     box-shadow: var(--shadow-md);
-    transform: translateY(-110%);
+    transform: translateY(-12px);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: transform var(--transition), opacity var(--transition);
+    transition: transform var(--transition), opacity var(--transition), visibility var(--transition);
   }
   .nav-links.is-open {
     transform: translateY(0);
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
   .nav-links a {
-    padding: 0.7rem 0.9rem;
+    padding: 0.72rem 0.9rem;
     border-radius: 0.75rem;
+  }
+  .nav-links a.is-active::after {
+    display: none;
   }
 }
 
@@ -1495,6 +1501,21 @@ button:focus-visible,
 .media-slot--phone .real-media {
   object-fit: contain;
   background: #121211;
+}
+
+.media-slot--contain .real-media {
+  object-fit: contain;
+  background: #f4f6f8;
+  padding: 0.25rem;
+}
+
+.media-slot--thumb-top .real-media {
+  object-fit: cover;
+  object-position: left top;
+}
+
+.modal-snap-grid--5 {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
 }
 
 .media-slot.has-real .mockup-fallback {
@@ -3354,4 +3375,279 @@ main,
   .bg-orb,
   .motion-grid,
   [data-parallax] { transform: none !important; }
+}
+
+/* ==========================================================================
+   Mobile Layout & Anti-Overlap Safeguards
+   ========================================================================== */
+
+/* Prevent grid/flex children from overflowing narrow viewports */
+.project-card > *,
+.contact-card > *,
+.hero-split > *,
+.modal-two-col > *,
+.skills-grid > * {
+  min-width: 0;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Keep sticky navbar opaque enough on mobile so scrolling text never clashes */
+@media (max-width: 720px) {
+  .site-nav {
+    background: rgba(10, 10, 10, 0.94);
+  }
+  :root[data-theme="light"] .site-nav {
+    background: rgba(246, 248, 250, 0.94);
+  }
+
+  .hero-split {
+    gap: 1.35rem;
+    padding: 2.25rem 0 2rem;
+  }
+
+  .hero-avatar-ring {
+    width: 9rem;
+    transform: none !important;
+  }
+
+  .section {
+    padding: 2.75rem 0;
+  }
+
+  .section-compact {
+    padding: 2.25rem 0;
+  }
+
+  .section-head {
+    margin-bottom: 1.35rem;
+  }
+}
+
+/* Prevent card mockup clipping & caption chip overlap on tablets/phones */
+@media (max-width: 860px) {
+  .project-media-preview {
+    transform: none !important;
+  }
+
+  .media-slot--home {
+    aspect-ratio: auto;
+    min-height: 17.5rem;
+    padding: 1rem 0.9rem 2.75rem;
+  }
+
+  .media-slot--home.has-real {
+    aspect-ratio: 16 / 10.5;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .media-slot--home .phone-mock {
+    height: 15.5rem;
+    max-height: 16.5rem;
+    max-width: 10.5rem;
+  }
+
+  .media-slot--home .browser-mock {
+    height: auto;
+    min-height: 13.5rem;
+  }
+
+  .preview-caption-chip {
+    bottom: 0.55rem;
+    right: 0.55rem;
+    left: 0.55rem;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.65rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Tight mobile screens (360px - 640px) */
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 1rem;
+  }
+
+  .showcase-band {
+    width: calc(100% - 0.75rem);
+    border-radius: 1.4rem;
+    padding: 2.25rem 0;
+    margin-top: 1.25rem;
+  }
+
+  .project-card {
+    padding: 1.15rem;
+    gap: 1.25rem;
+    border-radius: 1.35rem;
+  }
+
+  .card-btn-group {
+    width: 100%;
+  }
+
+  .card-btn-group .btn,
+  .hero-btns .btn {
+    padding: 0.66rem 1.1rem;
+    font-size: 0.88rem;
+  }
+
+  .contact-card {
+    padding: 1.4rem;
+    gap: 1.35rem;
+    border-radius: 1.4rem;
+  }
+
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Keep video demo fallback cleanly sized (no text overflowing buttons) */
+  .video-frame {
+    aspect-ratio: auto;
+    min-height: 15rem;
+  }
+
+  .video-fallback:not([hidden]) {
+    position: relative;
+    inset: auto;
+    min-height: 15rem;
+    padding: 1rem;
+  }
+
+  .video-frame video:not([hidden]),
+  .video-frame iframe:not([hidden]) {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
+
+  .vf-chapter-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Clean modal spacing on mobile */
+  .detail-modal {
+    padding: 0.5rem;
+  }
+
+  .modal-panel {
+    max-height: 92dvh;
+    border-radius: 1.25rem;
+  }
+
+  .modal-head,
+  .modal-body,
+  .modal-foot {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .modal-snap-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.55rem;
+  }
+
+  .modal-foot {
+    justify-content: flex-end;
+  }
+}
+
+/* Extra-small screens (<= 400px) */
+@media (max-width: 400px) {
+  .glance-stat {
+    padding: 0.55rem;
+  }
+  .glance-stat strong {
+    font-size: 1.05rem;
+  }
+  .glance-stat span {
+    font-size: 0.69rem;
+  }
+  .hero-btns {
+    width: 100%;
+  }
+  .hero-btns .btn {
+    flex: 1 1 auto;
+  }
+  .modal-snap-grid {
+    grid-template-columns: 1fr;
+  }
+  .bus-marker {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Dual Real-Screenshot Phone Stage (BusSync Card Thumbnail)
+   ========================================================================== */
+.dual-phone-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at 22% 18%, rgba(0, 123, 167, 0.22), transparent 52%),
+    radial-gradient(circle at 82% 85%, rgba(255, 45, 149, 0.16), transparent 50%),
+    #111111;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.real-phone-btn {
+  flex: 1 1 0;
+  max-width: 10.6rem;
+  min-width: 0;
+  background: #080808;
+  border: 2px solid #2a2d31;
+  border-radius: 1.25rem;
+  padding: 0.3rem;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+  transition: transform var(--transition), border-color var(--transition);
+  display: block;
+}
+
+.real-phone-btn:hover {
+  transform: translateY(-4px);
+  border-color: var(--or-border);
+}
+
+.real-phone-btn .media-slot {
+  aspect-ratio: 9 / 19.5;
+  border-radius: 0.95rem;
+  background: #0f1215;
+}
+
+.real-phone-btn .real-media {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+@media (max-width: 520px) {
+  .dual-phone-stage {
+    gap: 0.55rem;
+    padding: 0.7rem;
+  }
+  .real-phone-btn {
+    border-radius: 1rem;
+    padding: 0.22rem;
+  }
+  .real-phone-btn .media-slot {
+    border-radius: 0.78rem;
+  }
 }

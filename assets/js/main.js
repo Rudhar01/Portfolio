@@ -163,8 +163,11 @@ const PORTFOLIO_CONFIG = {
     }
 
     if (!prefersReducedMotion) {
+      const vw = window.innerWidth;
+
+      // Only shift hero avatar on side-by-side desktop layout (never push over stacked mobile text)
       if (avatarRing && scrollY < 700) {
-        if (scrollY > 4) {
+        if (vw > 700 && scrollY > 4) {
           const offset = Math.round(scrollY * 0.08);
           avatarRing.style.transform = `translate3d(0, ${offset}px, 0)`;
         } else {
@@ -191,8 +194,12 @@ const PORTFOLIO_CONFIG = {
             : `translate3d(${x}px, ${y}px, 0)`;
       });
 
-      // Subtle vertical float on project preview mockups
+      // Subtle vertical float on project preview mockups (desktop 2-column only — never overlap stacked mobile buttons)
       cardMediaEls.forEach((media) => {
+        if (vw <= 860) {
+          media.style.transform = "";
+          return;
+        }
         const rect = media.getBoundingClientRect();
         if (rect.bottom > -40 && rect.top < window.innerHeight + 40) {
           const norm = (window.innerHeight * 0.5 - (rect.top + rect.height * 0.5)) / window.innerHeight;
@@ -237,6 +244,7 @@ const PORTFOLIO_CONFIG = {
     },
     { passive: true }
   );
+  window.addEventListener("resize", updateScrollEffects, { passive: true });
   updateScrollEffects();
 
   /* ---------- 5. Looping Card Thumbnail Video Fallback ---------- */
@@ -432,12 +440,13 @@ const PORTFOLIO_CONFIG = {
     const nextBtn = lightbox.querySelector("[data-lb-next]");
     const closeBtn = lightbox.querySelector("[data-lb-close]");
 
+    let activeGroup = triggers;
     let currentIdx = 0;
     let lastFocused = null;
 
     function renderSlide(idx) {
-      currentIdx = (idx + triggers.length) % triggers.length;
-      const trigger = triggers[currentIdx];
+      currentIdx = (idx + activeGroup.length) % activeGroup.length;
+      const trigger = activeGroup[currentIdx];
       const slot = trigger.querySelector(".media-slot");
       const realImg = slot ? slot.querySelector("img.real-media") : null;
 
@@ -452,13 +461,22 @@ const PORTFOLIO_CONFIG = {
         if (mockup) stageEl.appendChild(mockup.cloneNode(true));
       }
 
-      counterEl.textContent = `${currentIdx + 1} / ${triggers.length}`;
+      counterEl.textContent = `${currentIdx + 1} / ${activeGroup.length}`;
       titleEl.textContent = trigger.dataset.title || "";
       descEl.textContent = trigger.dataset.desc || "";
     }
 
-    function openLightbox(idx, opener) {
-      lastFocused = opener || null;
+    function openLightbox(trigger) {
+      // Keep prev/next scoped to the same modal gallery when opened from a modal
+      const scopeContainer = trigger.closest(".modal-snap-grid") || trigger.closest(".detail-modal");
+      if (scopeContainer) {
+        activeGroup = Array.from(scopeContainer.querySelectorAll("[data-lightbox-trigger]"));
+      } else {
+        activeGroup = triggers.filter((t) => !t.closest(".detail-modal"));
+        if (!activeGroup.length) activeGroup = triggers;
+      }
+      const idx = Math.max(0, activeGroup.indexOf(trigger));
+      lastFocused = trigger;
       renderSlide(idx);
       lightbox.classList.add("is-open");
       document.body.style.overflow = "hidden";
@@ -471,8 +489,8 @@ const PORTFOLIO_CONFIG = {
       if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
     }
 
-    triggers.forEach((trigger, idx) => {
-      trigger.addEventListener("click", () => openLightbox(idx, trigger));
+    triggers.forEach((trigger) => {
+      trigger.addEventListener("click", () => openLightbox(trigger));
     });
 
     prevBtn.addEventListener("click", () => renderSlide(currentIdx - 1));
